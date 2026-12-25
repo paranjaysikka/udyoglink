@@ -1,0 +1,379 @@
+/* UdyogLink — Your 24/7 Industrial Expo
+   Design System: Deep Industrial Navy (#0B1F3A), Crisp White (#FFFFFF), Signal Orange (#F26522) */
+
+:root {
+  --ul-navy: #0B1F3A;
+  --ul-navy-2: #122E52;
+  --ul-navy-soft: #1B3B66;
+  --ul-orange: #F26522;
+  --ul-orange-dark: #D95314;
+  --ul-orange-soft: #FFF1EA;
+  --ul-bg: #F4F6FA;
+  --ul-surface: #FFFFFF;
+  --ul-border: #E2E8F0;
+  --ul-text: #102033;
+  --ul-muted: #5C6B80;
+  --ul-success: #0F9D58;
+  --ul-radius: 14px;
+  --ul-shadow: 0 8px 28px rgba(11, 31, 58, 0.08);
+  --ul-shadow-lg: 0 18px 46px rgba(11, 31, 58, 0.14);
+}
+
+html, body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--ul-bg);
+  color: var(--ul-text);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .brand-font {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Navbar */
+.ul-navbar {
+  background: rgba(11, 31, 58, 0.97);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.72rem 0;
+}
+
+.ul-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #fff !important;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.32rem;
+}
+
+.ul-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--ul-orange), #ff8b4d);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(242, 101, 34, 0.35);
+}
+
+.ul-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.84) !important;
+  font-weight: 500;
+  font-size: 0.93rem;
+  padding: 0.45rem 0.82rem !important;
+  border-radius: 8px;
+  transition: all 0.18s ease;
+}
+
+.ul-navbar .nav-link:hover, .ul-navbar .nav-link.active {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* Buttons */
+.btn-orange {
+  background: var(--ul-orange);
+  border-color: var(--ul-orange);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.58rem 1.2rem;
+  transition: all 0.18s ease;
+}
+.btn-orange:hover {
+  background: var(--ul-orange-dark);
+  border-color: var(--ul-orange-dark);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(242, 101, 34, 0.28);
+}
+
+.btn-navy {
+  background: var(--ul-navy);
+  border-color: var(--ul-navy);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.58rem 1.2rem;
+}
+.btn-navy:hover {
+  background: var(--ul-navy-soft);
+  color: #fff;
+}
+
+.btn-outline-navy {
+  border: 1.5px solid var(--ul-navy);
+  color: var(--ul-navy);
+  font-weight: 600;
+  border-radius: 10px;
+}
+.btn-outline-navy:hover {
+  background: var(--ul-navy);
+  color: #fff;
+}
+
+/* Hero Section */
+.ul-hero {
+  position: relative;
+  background: linear-gradient(110deg, rgba(8, 22, 42, 0.92) 0%, rgba(11, 31, 58, 0.78) 56%, rgba(11, 31, 58, 0.55) 100%),
+              url('/static/img/hero_industrial.jpg') center/cover no-repeat;
+  color: #fff;
+  padding: 5.2rem 0 4.6rem;
+  overflow: hidden;
+}
+
+.ul-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(242, 101, 34, 0.18);
+  border: 1px solid rgba(242, 101, 34, 0.45);
+  color: #ffb188;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  margin-bottom: 1.25rem;
+}
+
+.ul-hero-title {
+  font-size: clamp(2.2rem, 4.3vw, 3.55rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1.1rem;
+}
+
+.ul-hero-title span {
+  color: #ff8c52;
+}
+
+.ul-search-bar {
+  background: #fff;
+  border-radius: 14px;
+  padding: 0.5rem;
+  box-shadow: var(--ul-shadow-lg);
+}
+
+.ul-search-bar .form-control, .ul-search-bar .form-select {
+  border: none;
+  box-shadow: none;
+  font-size: 0.95rem;
+  color: var(--ul-text);
+}
+
+.ul-hero-stats {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 1.15rem 1.3rem;
+}
+
+/* Cards */
+.ul-card {
+  background: var(--ul-surface);
+  border: 1px solid var(--ul-border);
+  border-radius: var(--ul-radius);
+  box-shadow: 0 2px 10px rgba(11, 31, 58, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ul-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--ul-shadow);
+  border-color: #cbd5e1;
+}
+
+.ul-industry-card {
+  padding: 1.3rem;
+  text-decoration: none;
+  color: var(--ul-text);
+  display: block;
+  height: 100%;
+}
+
+.ul-industry-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--ul-orange-soft);
+  color: var(--ul-orange);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.ul-product-img {
+  height: 205px;
+  width: 100%;
+  object-fit: cover;
+  border-top-left-radius: var(--ul-radius);
+  border-top-right-radius: var(--ul-radius);
+  background: #e9eef5;
+}
+
+.ul-stall-banner {
+  height: 138px;
+  width: 100%;
+  object-fit: cover;
+  border-top-left-radius: var(--ul-radius);
+  border-top-right-radius: var(--ul-radius);
+}
+
+/* Badges */
+.badge-b2b { background: #e8f0fe; color: #1648a8; font-weight: 600; }
+.badge-b2c { background: #e6f7ef; color: #0f7a47; font-weight: 600; }
+.badge-b2d { background: #fff1ea; color: #c44a0e; font-weight: 600; }
+.badge-verified { background: #0f9d58; color: #fff; font-weight: 600; }
+.badge-navy { background: var(--ul-navy); color: #fff; }
+.badge-orange { background: var(--ul-orange); color: #fff; }
+
+.price-block {
+  background: #f8fafc;
+  border: 1px solid #edf2f7;
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+}
+
+/* Channel section */
+.ul-channel-card {
+  background: #fff;
+  border: 1px solid var(--ul-border);
+  border-top: 4px solid var(--ul-navy);
+  border-radius: var(--ul-radius);
+  padding: 1.7rem;
+  height: 100%;
+}
+.ul-channel-card.orange { border-top-color: var(--ul-orange); }
+.ul-channel-card.teal { border-top-color: #0d9488; }
+
+/* AI Section */
+.ul-ai-band {
+  background: linear-gradient(125deg, #0B1F3A 0%, #153661 65%, #1d426f 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 2.6rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Dashboard Sidebar */
+.ul-dash-wrap {
+  min-height: calc(100vh - 68px);
+}
+
+.ul-sidebar {
+  background: var(--ul-navy);
+  color: #fff;
+  min-height: 100%;
+  border-radius: var(--ul-radius);
+  padding: 1.25rem 0.9rem;
+}
+
+.ul-sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.78);
+  border-radius: 10px;
+  padding: 0.62rem 0.9rem;
+  font-size: 0.91rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.22rem;
+  transition: all 0.16s ease;
+}
+
+.ul-sidebar .nav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ul-sidebar .nav-link.active {
+  background: var(--ul-orange);
+  color: #fff;
+  font-weight: 600;
+}
+
+.ul-kpi-card {
+  background: #fff;
+  border: 1px solid var(--ul-border);
+  border-radius: var(--ul-radius);
+  padding: 1.25rem;
+  height: 100%;
+}
+
+.ul-kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+/* Role checkboxes */
+.role-checkbox-group {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.6rem;
+}
+.role-checkbox-group li label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  background: #f8fafc;
+  border: 1.5px solid var(--ul-border);
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.9rem;
+  width: 100%;
+}
+.role-checkbox-group li label:hover {
+  border-color: var(--ul-orange);
+  background: var(--ul-orange-soft);
+}
+
+/* Footer */
+.ul-footer {
+  background: #08172b;
+  color: rgba(255, 255, 255, 0.72);
+  padding: 3.2rem 0 1.8rem;
+  margin-top: 4rem;
+}
+.ul-footer a {
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+}
+.ul-footer a:hover {
+  color: #ff8c52;
+}
+
+/* Floating AI Assistant widget */
+.ul-ai-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1040;
+  border-radius: 999px;
+  padding: 0.72rem 1.25rem;
+  box-shadow: 0 12px 30px rgba(11, 31, 58, 0.28);
+}
+
+@media (max-width: 767.98px) {
+  .ul-hero { padding: 3.3rem 0 3rem; }
+  .ul-ai-band { padding: 1.65rem; }
+}

@@ -1,0 +1,81 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Admin Console — UdyogLink{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0"><i class="bi bi-shield-check text-warning me-2"></i>Platform Admin Console</h3>
+    <div class="small text-muted">Approve MSME businesses, moderate products, review GMV &amp; users</div>
+  </div>
+  <a href="/django-admin/" class="btn btn-outline-navy btn-sm" target="_blank">Django Admin</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Users</div><div class="fs-3 fw-bold">{{ stats.users }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Businesses</div><div class="fs-3 fw-bold">{{ stats.companies }}</div><div class="small text-warning">{{ stats.pending_companies }} pending</div></div></div>
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Listings</div><div class="fs-3 fw-bold">{{ stats.products }}</div><div class="small text-warning">{{ stats.pending_products }} pending</div></div></div>
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Platform GMV</div><div class="fs-3 fw-bold text-success">₹{{ stats.gmv|floatformat:0|intcomma }}</div></div></div>
+</div>
+
+<div class="ul-card p-3 mb-4">
+  <h6 class="fw-bold mb-3">Business Verification &amp; Approvals</h6>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Company</th><th>Type</th><th>Location</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for c in companies %}
+        <tr>
+          <td class="fw-semibold">{{ c.name }}</td>
+          <td class="small">{{ c.get_business_type_display }}</td>
+          <td class="small">{{ c.location_display }}</td>
+          <td>{% if c.is_approved %}<span class="badge bg-success">Approved</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td>
+          <td class="text-end">
+            <form method="post" action="{% url 'dashboard:admin_toggle_company' c.pk %}" class="d-inline">
+              {% csrf_token %}
+              {% if c.is_approved %}
+                <button name="action" value="suspend" class="btn btn-outline-danger btn-sm py-0">Suspend</button>
+              {% else %}
+                <button name="action" value="approve" class="btn btn-success btn-sm py-0">Approve</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="ul-card p-3">
+  <h6 class="fw-bold mb-3">Product &amp; Service Moderation</h6>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Listing</th><th>Company</th><th>Bulk ₹</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td class="fw-semibold">{{ p.name }}</td>
+          <td class="small">{{ p.company.name }}</td>
+          <td class="small">₹{{ p.bulk_price|floatformat:0|intcomma }}</td>
+          <td>
+            {% if p.is_approved %}<span class="badge bg-success">Live</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+            {% if p.is_featured %}<span class="badge badge-orange">Featured</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <form method="post" action="{% url 'dashboard:admin_toggle_product' p.pk %}" class="d-inline">
+              {% csrf_token %}
+              {% if p.is_approved %}
+                <button name="action" value="reject" class="btn btn-outline-danger btn-sm py-0">Unpublish</button>
+              {% else %}
+                <button name="action" value="approve" class="btn btn-success btn-sm py-0">Approve</button>
+              {% endif %}
+              <button name="action" value="feature" class="btn btn-outline-navy btn-sm py-0">Feature</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

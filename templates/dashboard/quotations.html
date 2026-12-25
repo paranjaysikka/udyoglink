@@ -1,0 +1,51 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Quotations (RFQs) — UdyogLink{% endblock %}
+{% block dash_content %}
+<h3 class="fw-bold mb-3">Quotations &amp; Enquiries</h3>
+
+{% if received_quotes %}
+<div class="ul-card p-3 mb-4">
+  <h6 class="fw-bold mb-3"><i class="bi bi-inbox text-warning me-1"></i>Incoming RFQs (Seller Inbox)</h6>
+  {% for q in received_quotes %}
+  <div class="border rounded-3 p-3 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+      <div><strong>RFQ #{{ q.pk }} — {{ q.product.name|default:"Requirement" }}</strong><div class="small text-muted">From {{ q.buyer.get_full_name|default:q.buyer.username }} · {{ q.quantity }} units · Target ₹{{ q.requested_price|default:0|floatformat:0 }}</div></div>
+      <span class="badge bg-warning text-dark">{{ q.get_status_display }}</span>
+    </div>
+    {% if q.message %}<p class="small bg-light rounded p-2 mb-2">{{ q.message }}</p>{% endif %}
+    <form method="post" action="{% url 'dashboard:quotation_reply' q.pk %}" class="row g-2 align-items-end">
+      {% csrf_token %}
+      <div class="col-md-2"><label class="small">Unit ₹</label><input name="quoted_price" type="number" step="0.01" value="{{ q.quoted_price|default:q.effective_unit_price }}" class="form-control form-control-sm" required></div>
+      <div class="col-md-2"><label class="small">Freight ₹</label><input name="transport_cost_estimate" type="number" step="0.01" value="{{ q.transport_cost_estimate }}" class="form-control form-control-sm"></div>
+      <div class="col-md-2"><label class="small">Days</label><input name="lead_time_days" type="number" value="{{ q.lead_time_days|default:7 }}" class="form-control form-control-sm"></div>
+      <div class="col-md-3"><label class="small">Reply</label><input name="seller_reply" type="text" value="{{ q.seller_reply }}" class="form-control form-control-sm" placeholder="Terms / dispatch note"></div>
+      <div class="col-md-3 d-flex gap-1">
+        <select name="status" class="form-select form-select-sm"><option value="quoted" selected>Quote</option><option value="rejected">Decline</option></select>
+        <button type="submit" class="btn btn-navy btn-sm">Send</button>
+      </div>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="ul-card p-3">
+  <h6 class="fw-bold mb-3"><i class="bi bi-send text-primary me-1"></i>Sent RFQs (Buyer Outbox)</h6>
+  {% for q in sent_quotes %}
+  <div class="border rounded-3 p-3 mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <div class="fw-bold small">RFQ #{{ q.pk }} — {{ q.product.name|default:"Requirement" }}</div>
+      <div class="small text-muted">{{ q.seller_company.name }} · {{ q.quantity }} units · Est. Total ₹{{ q.total_estimate|floatformat:0|intcomma }}</div>
+      {% if q.seller_reply %}<div class="small text-success mt-1">Seller note: {{ q.seller_reply }}</div>{% endif %}
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="badge bg-light text-dark border">{{ q.get_status_display }}</span>
+      {% if q.status == 'quoted' %}
+        <a href="{% url 'dashboard:quotation_accept' q.pk %}" class="btn btn-orange btn-sm">Accept &amp; Order</a>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}<div class="text-muted small py-3 text-center">No quotation requests sent yet.</div>{% endfor %}
+</div>
+{% endblock %}

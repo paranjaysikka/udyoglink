@@ -1,0 +1,46 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Company Profile &amp; Gallery — UdyogLink{% endblock %}
+{% block dash_content %}
+<h3 class="fw-bold mb-3">Company Profile &amp; Factory Gallery</h3>
+<div class="ul-card p-4 mb-4">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row g-3">
+      {% for field in form %}
+        <div class="{% if field.name in 'description address capabilities' %}col-12{% else %}col-md-6{% endif %}">
+          <label class="form-label small fw-semibold">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-orange mt-3">Save Company Profile</button>
+  </form>
+</div>
+
+<div class="ul-card p-4">
+  <h5 class="fw-bold mb-3">Factory &amp; Facility Gallery</h5>
+  <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end mb-4">
+    {% csrf_token %}
+    <input type="hidden" name="upload_gallery" value="1">
+    <div class="col-md-5"><label class="form-label small fw-semibold">Photo</label>{{ img_form.image }}</div>
+    <div class="col-md-5"><label class="form-label small fw-semibold">Caption</label>{{ img_form.caption }}</div>
+    <div class="col-md-2 d-grid"><button type="submit" class="btn btn-navy btn-sm">Upload</button></div>
+  </form>
+  <div class="row g-3">
+    {% for img in gallery %}
+    <div class="col-md-4">
+      <div class="border rounded-3 overflow-hidden">
+        <img src="{{ img.url }}" class="w-100" style="height:150px; object-fit:cover;">
+        <div class="p-2 d-flex justify-content-between align-items-center small">
+          <span class="text-truncate">{{ img.caption|default:"Factory Photo" }}</span>
+          <a href="{% url 'dashboard:delete_gallery_image' img.pk %}" class="text-danger"><i class="bi bi-trash"></i></a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-muted small">No gallery photos uploaded yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

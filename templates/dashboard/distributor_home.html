@@ -1,0 +1,30 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Distributor Dashboard — UdyogLink{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Distributor Hub — {{ company.name }}</h3>
+    <div class="small text-muted">Target Territories: {{ company.target_territories|default:"Set in Company Profile" }}</div>
+  </div>
+  <a href="{% url 'marketplace:stall_list' %}" class="btn btn-orange btn-sm">Discover Manufacturers</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4"><div class="ul-kpi-card"><div class="small text-muted">Approved Partnerships</div><div class="fs-3 fw-bold text-success">{{ approved_partners }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="ul-kpi-card"><div class="small text-muted">Pending Requests</div><div class="fs-3 fw-bold text-warning">{{ pending_partners }}</div></div></div>
+  <div class="col-12 col-md-4"><div class="ul-kpi-card"><div class="small text-muted">B2D Listings Available</div><div class="fs-3 fw-bold">{{ b2d_products|length }}</div></div></div>
+</div>
+<div class="ul-card p-3 mb-4">
+  <h6 class="fw-bold mb-3">Manufacturers Open for B2D Distribution</h6>
+  <div class="row g-3">
+    {% for m in manufacturers %}
+    <div class="col-md-6">
+      <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center">
+        <div><div class="fw-bold small">{{ m.name }}</div><div class="text-muted" style="font-size:0.78rem;">{{ m.location_display }} · {{ m.reliability_score }}% reliable</div></div>
+        <a href="{% url 'marketplace:stall_detail' m.slug %}" class="btn btn-outline-navy btn-sm">Request Deal</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

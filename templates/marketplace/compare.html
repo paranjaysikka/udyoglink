@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Compare Suppliers — UdyogLink{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-1">Compare Suppliers Side-by-Side</h2>
+  <p class="text-muted small mb-4">Compare bulk pricing, MOQ, stock, lead time, and reliability from live database records.</p>
+  <div class="ul-card p-3 mb-4">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+      <span class="small fw-semibold">Select listings:</span>
+      {% for p in all_products|slice:":8" %}
+        <label class="badge bg-light text-dark border py-2 px-2" style="cursor:pointer;">
+          <input type="checkbox" name="p" value="{{ p.pk }}" {% if p.pk in selected_ids %}checked{% endif %}> {{ p.name|truncatewords:3 }}
+        </label>
+      {% endfor %}
+      <button type="submit" class="btn btn-orange btn-sm ms-auto">Update Comparison</button>
+    </form>
+  </div>
+  <div class="ul-card table-responsive">
+    <table class="table table-bordered mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th style="width:180px;">Attribute</th>
+          {% for p in selected_products %}
+            <th>
+              <img src="{{ p.primary_image_url }}" class="rounded mb-2" style="height:88px; width:100%; object-fit:cover;">
+              <div class="fw-bold">{{ p.name }}</div>
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>Supplier</th>{% for p in selected_products %}<td>{{ p.company.name }} {% if p.company.is_verified %}<i class="bi bi-patch-check-fill text-success"></i>{% endif %}</td>{% endfor %}</tr>
+        <tr><th>Location</th>{% for p in selected_products %}<td>{{ p.location_city }}, {{ p.location_state }}</td>{% endfor %}</tr>
+        <tr><th>B2B Bulk Price</th>{% for p in selected_products %}<td class="fw-bold text-primary">₹{{ p.bulk_price|floatformat:0|intcomma }} / {{ p.unit }}</td>{% endfor %}</tr>
+        <tr><th>B2C Retail Price</th>{% for p in selected_products %}<td>₹{{ p.retail_price|floatformat:0|intcomma }} / {{ p.unit }}</td>{% endfor %}</tr>
+        <tr><th>MOQ</th>{% for p in selected_products %}<td>{{ p.moq }} {{ p.unit }}</td>{% endfor %}</tr>
+        <tr><th>Stock</th>{% for p in selected_products %}<td>{{ p.stock_quantity }} {{ p.unit }}</td>{% endfor %}</tr>
+        <tr><th>Lead Time</th>{% for p in selected_products %}<td>{{ p.lead_time_days }} days</td>{% endfor %}</tr>
+        <tr><th>Reliability</th>{% for p in selected_products %}<td><span class="badge bg-success-subtle text-success">{{ p.company.reliability_score }}%</span></td>{% endfor %}</tr>
+        <tr><th>Action</th>{% for p in selected_products %}<td><a href="{% url 'marketplace:product_detail' p.slug %}" class="btn btn-navy btn-sm w-100">Request Quote</a></td>{% endfor %}</tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

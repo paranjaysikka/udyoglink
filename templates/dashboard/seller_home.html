@@ -1,0 +1,82 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Seller Dashboard — UdyogLink{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">{{ company.name }}</h3>
+    <div class="small text-muted">{{ company.get_business_type_display }} · {{ company.location_display }}
+      {% if company.is_verified %}<span class="badge badge-verified ms-1">Verified</span>{% else %}<span class="badge bg-warning text-dark ms-1">Pending Verification</span>{% endif %}
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'dashboard:product_create' %}" class="btn btn-orange btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Listing</a>
+    <a href="{% url 'marketplace:stall_detail' company.slug %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-shop me-1"></i>View Stall</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Active Listings</div><div class="fs-3 fw-bold">{{ active_products }}/{{ product_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Pending RFQs</div><div class="fs-3 fw-bold text-warning">{{ pending_quotes }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Orders</div><div class="fs-3 fw-bold">{{ order_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Total Sales</div><div class="fs-3 fw-bold text-success">₹{{ total_revenue|floatformat:0|intcomma }}</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="ul-card p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Recent Quotations (RFQs)</h6>
+        <a href="{% url 'dashboard:quotations' %}" class="small">Manage All</a>
+      </div>
+      {% for q in recent_quotes %}
+      <div class="border rounded-3 p-2 mb-2 d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-semibold small">{{ q.product.name|default:"Requirement RFQ" }}</div>
+          <div class="text-muted" style="font-size:0.78rem;">{{ q.buyer.get_full_name|default:q.buyer.username }} · {{ q.quantity }} units</div>
+        </div>
+        <span class="badge bg-light text-dark border">{{ q.get_status_display }}</span>
+      </div>
+      {% empty %}
+      <div class="text-muted small py-3 text-center">No quotations received yet.</div>
+      {% endfor %}
+    </div>
+
+    <div class="ul-card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Recent Orders</h6>
+        <a href="{% url 'dashboard:orders' %}" class="small">View All</a>
+      </div>
+      {% for o in recent_orders %}
+      <div class="border rounded-3 p-2 mb-2 d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-semibold small">{{ o.order_number }} — {{ o.product.name }}</div>
+          <div class="text-muted" style="font-size:0.78rem;">{{ o.quantity }} units · ₹{{ o.total_amount|floatformat:0|intcomma }}</div>
+        </div>
+        <span class="badge badge-navy">{{ o.get_status_display }}</span>
+      </div>
+      {% empty %}
+      <div class="text-muted small py-3 text-center">No orders yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="ul-card p-3">
+      <h6 class="fw-bold mb-3"><i class="bi bi-stars text-warning me-1"></i>AI Recommended Buyers</h6>
+      {% for rec in recommended_buyers %}
+      <div class="border rounded-3 p-2 mb-2">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong class="small">{{ rec.requirement.title }}</strong>
+          <span class="badge bg-warning text-dark">{{ rec.score }}%</span>
+        </div>
+        <div class="text-muted" style="font-size:0.78rem;">{{ rec.requirement.quantity }} {{ rec.requirement.unit }} · {{ rec.reason }}</div>
+      </div>
+      {% empty %}
+      <div class="text-muted small text-center py-3">No matching open buyer requirements yet.</div>
+      {% endfor %}
+      <a href="{% url 'marketplace:requirements' %}" class="btn btn-outline-navy btn-sm w-100 mt-2">Browse Open RFQs</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

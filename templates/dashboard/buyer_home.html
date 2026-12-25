@@ -1,0 +1,69 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Buyer Dashboard — UdyogLink{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Buyer Procurement Hub</h3>
+    <div class="small text-muted">Search verified factories, track RFQs, orders &amp; AI recommendations</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'ai_engine:finder' %}" class="btn btn-orange btn-sm"><i class="bi bi-stars me-1"></i>AI Supplier Finder</a>
+    <a href="{% url 'dashboard:requirements' %}" class="btn btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>Post Requirement</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">My RFQs</div><div class="fs-3 fw-bold">{{ quote_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Orders</div><div class="fs-3 fw-bold text-success">{{ order_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Requirements</div><div class="fs-3 fw-bold">{{ req_count }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="ul-kpi-card"><div class="small text-muted">Favourites</div><div class="fs-3 fw-bold text-danger">{{ fav_count }}</div></div></div>
+</div>
+
+<div class="ul-card p-3 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0"><i class="bi bi-stars text-warning me-1"></i>AI Recommended Suppliers for You</h6>
+    <a href="{% url 'ai_engine:finder' %}" class="small">Open Full Optimizer</a>
+  </div>
+  <div class="row g-3">
+    {% for r in ai_recs %}
+    <div class="col-md-6">
+      <div class="border rounded-3 p-3 h-100 d-flex justify-content-between gap-2">
+        <div>
+          <span class="badge bg-warning text-dark mb-1">{{ r.score }}% Fit</span>
+          <div class="fw-bold small">{{ r.product.name }}</div>
+          <div class="text-muted" style="font-size:0.78rem;">{{ r.product.company.name }} · {{ r.product.location_city }}</div>
+          <div class="small fw-semibold text-primary mt-1">₹{{ r.total_landed|floatformat:0|intcomma }} landed ({{ r.quantity }} units)</div>
+        </div>
+        <a href="{% url 'marketplace:product_detail' r.product.slug %}" class="btn btn-outline-navy btn-sm align-self-center">View</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="ul-card p-3">
+      <h6 class="fw-bold mb-3">Recent Quotations</h6>
+      {% for q in recent_quotes %}
+      <div class="border rounded-3 p-2 mb-2 d-flex justify-content-between align-items-center">
+        <div><div class="fw-semibold small">{{ q.product.name|default:"RFQ" }}</div><div class="text-muted" style="font-size:0.78rem;">{{ q.seller_company.name }} · {{ q.quantity }} units</div></div>
+        <span class="badge bg-light text-dark border">{{ q.get_status_display }}</span>
+      </div>
+      {% empty %}<div class="text-muted small py-2">No quotations yet.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="ul-card p-3">
+      <h6 class="fw-bold mb-3">Recent Orders</h6>
+      {% for o in recent_orders %}
+      <div class="border rounded-3 p-2 mb-2 d-flex justify-content-between align-items-center">
+        <div><div class="fw-semibold small">{{ o.order_number }}</div><div class="text-muted" style="font-size:0.78rem;">{{ o.product.name }} · ₹{{ o.total_amount|floatformat:0|intcomma }}</div></div>
+        <span class="badge badge-navy">{{ o.get_status_display }}</span>
+      </div>
+      {% empty %}<div class="text-muted small py-2">No orders yet.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

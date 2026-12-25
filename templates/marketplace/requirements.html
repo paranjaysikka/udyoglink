@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Open Buyer Requirements — UdyogLink{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">Open Purchase Requirements (RFQs)</h2>
+      <p class="text-muted small mb-0">Verified buyer demand ready for manufacturers &amp; wholesalers to quote</p>
+    </div>
+    <a href="{% url 'dashboard:requirements' %}" class="btn btn-orange btn-sm"><i class="bi bi-plus-lg me-1"></i>Post Requirement</a>
+  </div>
+  <div class="row g-3">
+    {% for r in requirements %}
+    <div class="col-md-6">
+      <div class="ul-card p-4 h-100">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="badge badge-b2b">{{ r.industry.name }}</span>
+          <span class="badge bg-success-subtle text-success">{{ r.get_status_display }}</span>
+        </div>
+        <h5 class="fw-bold mb-1">{{ r.title }}</h5>
+        <p class="small text-muted mb-3">{{ r.description }}</p>
+        <div class="row g-2 small bg-light rounded p-2 border">
+          <div class="col-4"><strong>{{ r.quantity }} {{ r.unit }}</strong><div class="text-muted">Volume</div></div>
+          <div class="col-4"><strong>{% if r.target_budget_per_unit %}₹{{ r.target_budget_per_unit|floatformat:0|intcomma }}{% else %}Open{% endif %}</strong><div class="text-muted">Target/Unit</div></div>
+          <div class="col-4"><strong>{{ r.preferred_state|default:"Pan India" }}</strong><div class="text-muted">Preferred Hub</div></div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="ul-card p-5 text-center text-muted">No open buyer requirements posted yet.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

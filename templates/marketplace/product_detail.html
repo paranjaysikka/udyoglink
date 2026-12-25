@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ product.name }} — UdyogLink{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'marketplace:landing' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'marketplace:product_list' %}">Marketplace</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'marketplace:product_list' %}?industry={{ product.industry.slug }}">{{ product.industry.name }}</a></li>
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Left: Gallery & Specs -->
+    <div class="col-lg-7">
+      <div class="ul-card p-3 mb-4">
+        <img src="{{ product.primary_image_url }}" id="mainProductImg" alt="{{ product.name }}" class="w-100 rounded-3" style="max-height:420px; object-fit:cover;">
+        {% if product.images.count > 1 %}
+        <div class="d-flex gap-2 mt-3 flex-wrap">
+          {% for img in product.images.all %}
+            <img src="{{ img.url }}" onclick="document.getElementById('mainProductImg').src=this.src" class="rounded-2 border" style="width:76px; height:58px; object-fit:cover; cursor:pointer;">
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="ul-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Product Description</h5>
+        <p class="text-muted">{{ product.description|linebreaksbr }}</p>
+
+        {% if product.specs_dict %}
+        <h6 class="fw-bold mt-4 mb-2">Technical Specifications</h6>
+        <table class="table table-sm table-striped border">
+          <tbody>
+            {% for k, v in product.specs_dict.items %}
+              <tr><th class="w-35 text-muted fw-semibold">{{ k }}</th><td>{{ v }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+
+      <!-- Purchase Cost & Freight Calculator -->
+      <div class="ul-card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-calculator text-warning me-2"></i>Purchase &amp; Freight Cost Calculator</h5>
+        <form method="get" class="row g-2 align-items-end mb-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Quantity ({{ product.unit }})</label>
+            <input type="number" name="calc_qty" min="1" value="{{ calc_qty }}" class="form-control form-control-sm">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold">Delivery State</label>
+            <select name="dest_state" class="form-select form-select-sm">
+              {% for st in states %}
+                <option value="{{ st }}" {% if st == dest_state %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-navy btn-sm">Calculate</button>
+          </div>
+        </form>
+        <div class="row g-2 text-center bg-light rounded-3 p-3 border">
+          <div class="col-6 col-md-3">
+            <div class="small text-muted">Applied Unit Price</div>
+            <div class="fw-bold">₹{{ calc_unit|floatformat:0|intcomma }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="small text-muted">Est. Road Distance</div>
+            <div class="fw-bold">~{{ distance_km }} km</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="small text-muted">Freight Estimate</div>
+            <div class="fw-bold">₹{{ transport_cost|floatformat:0|intcomma }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="small text-muted">Total Landed Cost</div>
+            <div class="fw-bold text-success">₹{{ calc_total|floatformat:0|intcomma }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Pricing & Actions -->
+    <div class="col-lg-5">
+      <div class="ul-card p-4 mb-4">
+        <div class="d-flex flex-wrap gap-1 mb-2">
+          {% if product.channel_b2b %}<span class="badge badge-b2b">B2B Bulk</span>{% endif %}
+          {% if product.channel_b2c %}<span class="badge badge-b2c">B2C Retail</span>{% endif %}
+          {% if product.channel_b2d %}<span class="badge badge-b2d">B2D Partner</span>{% endif %}
+          {% if product.company.is_verified %}<span class="badge badge-verified"><i class="bi bi-patch-check me-1"></i>Verified</span>{% endif %}
+        </div>
+        <h3 class="fw-bold mb-1">{{ product.name }}</h3>
+        <p class="text-muted small mb-3">{{ product.short_description }}</p>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="price-block border-primary border-opacity-25">
+              <div class="small text-primary fw-semibold">B2B Bulk Price</div>
+              <div class="fs-4 fw-bold">₹{{ product.bulk_price|floatformat:0|intcomma }}</div>
+              <div class="small text-muted">per {{ product.unit }} · MOQ {{ product.moq }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="price-block">
+              <div class="small text-success fw-semibold">B2C Retail Price</div>
+              <div class="fs-4 fw-bold">₹{{ product.retail_price|floatformat:0|intcomma }}</div>
+              <div class="small text-muted">per single {{ product.unit }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="small d-grid gap-1 mb-3 text-muted">
+          <div><i class="bi bi-box-seam me-2"></i>Stock Available: <strong class="text-dark">{{ product.stock_quantity }} {{ product.unit }}</strong></div>
+          <div><i class="bi bi-truck me-2"></i>Lead Time: <strong class="text-dark">{{ product.lead_time_days }} days</strong></div>
+          <div><i class="bi bi-geo-alt me-2"></i>Dispatch From: <strong class="text-dark">{{ product.location_city }}, {{ product.location_state }}</strong></div>
+          {% if product.bulk_tier_note %}<div><i class="bi bi-tags me-2"></i>{{ product.bulk_tier_note }}</div>{% endif %}
+        </div>
+
+        <div class="d-flex gap-2 mb-4">
+          {% if user.is_authenticated %}
+            <a href="{% url 'marketplace:toggle_favourite' product.pk %}" class="btn btn-outline-danger btn-sm flex-grow-1">
+              <i class="bi {% if is_favourite %}bi-heart-fill{% else %}bi-heart{% endif %} me-1"></i>{% if is_favourite %}Saved{% else %}Save{% endif %}
+            </a>
+          {% endif %}
+          <a href="{% url 'marketplace:compare' %}?p={{ product.pk }}" class="btn btn-outline-navy btn-sm flex-grow-1"><i class="bi bi-columns-gap me-1"></i>Compare</a>
+          <a href="{% url 'marketplace:stall_detail' product.company.slug %}" class="btn btn-navy btn-sm flex-grow-1"><i class="bi bi-shop me-1"></i>Visit Stall</a>
+        </div>
+
+        {% if user.is_authenticated %}
+        <ul class="nav nav-pills nav-fill mb-3" role="tablist">
+          <li class="nav-item"><button class="nav-link active btn-sm" data-bs-toggle="pill" data-bs-target="#tab-rfq" type="button">Request Quote (RFQ)</button></li>
+          <li class="nav-item"><button class="nav-link btn-sm" data-bs-toggle="pill" data-bs-target="#tab-order" type="button">Place Direct Order</button></li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tab-rfq">
+            <form action="{% url 'marketplace:request_quotation' product.pk %}" method="post">
+              {% csrf_token %}
+              <div class="row g-2 mb-2">
+                <div class="col-6"><label class="form-label small fw-semibold">Quantity</label>{{ rfq_form.quantity }}</div>
+                <div class="col-6"><label class="form-label small fw-semibold">Target Price (₹)</label>{{ rfq_form.requested_price }}</div>
+              </div>
+              <div class="mb-2"><label class="form-label small fw-semibold">Enquiry Message</label>{{ rfq_form.message }}</div>
+              <button type="submit" class="btn btn-orange w-100">Send Quotation Request</button>
+            </form>
+          </div>
+          <div class="tab-pane fade" id="tab-order">
+            <form action="{% url 'marketplace:place_order' product.pk %}" method="post">
+              {% csrf_token %}
+              <div class="row g-2 mb-2">
+                <div class="col-6"><label class="form-label small fw-semibold">Channel</label>{{ order_form.channel }}</div>
+                <div class="col-6"><label class="form-label small fw-semibold">Quantity</label>{{ order_form.quantity }}</div>
+              </div>
+              <div class="mb-2"><label class="form-label small fw-semibold">Delivery Address</label>{{ order_form.shipping_address }}</div>
+              <button type="submit" class="btn btn-navy w-100">Confirm Order</button>
+            </form>
+          </div>
+        </div>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-orange w-100">Login to Request Quote or Order</a>
+        {% endif %}
+      </div>
+
+      <!-- Supplier Card -->
+      <div class="ul-card p-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="small text-muted">Supplied By</div>
+            <h6 class="fw-bold mb-1">{{ product.company.name }}</h6>
+            <div class="small text-muted">{{ product.company.city }}, {{ product.company.state }}</div>
+            {% if product.company.gst_number %}<div class="small text-muted">GST: {{ product.company.gst_number }}</div>{% endif %}
+          </div>
+          <span class="badge bg-success-subtle text-success fw-bold">{{ product.company.reliability_score }}% Reliable</span>
+        </div>
+        <div class="mt-3 d-grid">
+          <a href="{% url 'marketplace:stall_detail' product.company.slug %}" class="btn btn-outline-navy btn-sm">Open Digital Exhibition Stall</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

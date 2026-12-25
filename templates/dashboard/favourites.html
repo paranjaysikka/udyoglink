@@ -1,0 +1,22 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Saved Favourites — UdyogLink{% endblock %}
+{% block dash_content %}
+<h3 class="fw-bold mb-3">Saved Favourites</h3>
+<div class="row g-3">
+  {% for fav in favourites %}
+  <div class="col-md-6">
+    <div class="ul-card p-3 d-flex gap-3 align-items-center">
+      <img src="{{ fav.product.primary_image_url }}" class="rounded" style="width:90px; height:70px; object-fit:cover;">
+      <div class="flex-grow-1">
+        <div class="fw-bold small"><a href="{% url 'marketplace:product_detail' fav.product.slug %}" class="text-decoration-none text-dark">{{ fav.product.name }}</a></div>
+        <div class="small text-muted">{{ fav.product.company.name }} · Bulk ₹{{ fav.product.bulk_price|floatformat:0|intcomma }}</div>
+      </div>
+      <a href="{% url 'marketplace:toggle_favourite' fav.product.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-heart-fill"></i></a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="ul-card p-4 text-center text-muted small">No saved favourites yet. Browse the marketplace to bookmark listings!</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

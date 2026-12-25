@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}AI Supplier Finder — UdyogLink{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="ul-ai-band mb-4">
+    <span class="badge badge-orange mb-2"><i class="bi bi-stars me-1"></i>Explainable AI Matching</span>
+    <h2 class="fw-bold mb-2">AI Supplier &amp; Cost Optimizer</h2>
+    <p class="text-white-50 mb-3">Search in natural language. Every score, transport estimate, and potential savings figure is computed directly from live database listings.</p>
+    <form method="get" class="row g-2">
+      <div class="col-md-5">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="e.g. 40 units CNC gears or stainless valves under 5000">
+      </div>
+      <div class="col-md-2">
+        <input type="number" name="qty" min="1" value="{{ quantity }}" class="form-control" placeholder="Qty">
+      </div>
+      <div class="col-md-3">
+        <select name="state" class="form-select">
+          <option value="">Delivery State</option>
+          {% for st in states %}<option value="{{ st }}" {% if st == dest_state %}selected{% endif %}>{{ st }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-orange"><i class="bi bi-stars me-1"></i>Match</button>
+      </div>
+    </form>
+  </div>
+
+  {% if results %}
+  <div class="d-grid gap-3">
+    {% for r in results %}
+    <div class="ul-card p-4">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-2">
+          <img src="{{ r.product.primary_image_url }}" alt="{{ r.product.name }}" class="img-fluid rounded-3" style="height:110px; width:100%; object-fit:cover;">
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+            <span class="badge bg-warning text-dark fw-bold">{{ r.score }}% AI Fit</span>
+            {% if r.is_bulk %}<span class="badge badge-b2b">Bulk Rate Applied</span>{% else %}<span class="badge badge-b2c">Retail Rate</span>{% endif %}
+            <span class="small text-muted">{{ r.product.company.name }} · {{ r.product.location_city }}, {{ r.product.location_state }}</span>
+          </div>
+          <h5 class="fw-bold mb-1"><a href="{% url 'marketplace:product_detail' r.product.slug %}" class="text-decoration-none text-dark">{{ r.product.name }}</a></h5>
+          <p class="small text-muted mb-2">{{ r.explanation }}</p>
+          <div class="d-flex flex-wrap gap-2 small">
+            <span class="badge bg-light text-dark border">Spec {{ r.breakdown.spec }}/30</span>
+            <span class="badge bg-light text-dark border">Price {{ r.breakdown.price }}/20</span>
+            <span class="badge bg-light text-dark border">Loc {{ r.breakdown.location }}/15</span>
+            <span class="badge bg-light text-dark border">Stock {{ r.breakdown.availability }}/15</span>
+            <span class="badge bg-light text-dark border">Lead {{ r.breakdown.delivery }}/10</span>
+            <span class="badge bg-light text-dark border">Rel {{ r.breakdown.reliability }}/10</span>
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <div class="small text-muted">Total Landed Cost ({{ r.quantity }} {{ r.product.unit }})</div>
+          <div class="fs-3 fw-bold" style="color:var(--ul-navy);">₹{{ r.total_landed|floatformat:0 }}</div>
+          <div class="small text-muted">Unit ₹{{ r.unit_price|floatformat:0 }} + Freight ₹{{ r.transport_cost|floatformat:0 }} (~{{ r.distance_km }} km)</div>
+          {% if r.potential_savings > 0 %}
+            <div class="small fw-semibold text-success mt-1">Potential savings: ₹{{ r.potential_savings|floatformat:0 }} vs highest peer</div>
+          {% endif %}
+          <a href="{% url 'marketplace:product_detail' r.product.slug %}" class="btn btn-orange btn-sm mt-2">View &amp; Request Quote</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="ul-card p-5 text-center">
+    <h5 class="fw-bold">No matching listings found</h5>
+    <p class="text-muted small">Try searching for "motor", "CNC", "valve", "solar", or "packaging".</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

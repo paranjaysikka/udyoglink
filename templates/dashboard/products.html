@@ -1,0 +1,44 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load humanize %}
+{% block title %}My Listings — UdyogLink{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="fw-bold mb-0">My Products &amp; Services ({{ products|length }})</h3>
+  <a href="{% url 'dashboard:product_create' %}" class="btn btn-orange btn-sm"><i class="bi bi-plus-lg me-1"></i>New Listing</a>
+</div>
+<div class="ul-card table-responsive">
+  <table class="table align-middle mb-0">
+    <thead class="table-light">
+      <tr><th>Listing</th><th>Type</th><th>Bulk / Retail ₹</th><th>Stock / MOQ</th><th>Status</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <img src="{{ p.primary_image_url }}" class="rounded" style="width:52px; height:40px; object-fit:cover;">
+            <div>
+              <div class="fw-semibold small">{{ p.name }}</div>
+              <div class="text-muted" style="font-size:0.75rem;">{{ p.industry.name }} · {{ p.views_count }} views</div>
+            </div>
+          </div>
+        </td>
+        <td class="small">{{ p.get_listing_type_display }}</td>
+        <td class="small"><strong>₹{{ p.bulk_price|floatformat:0|intcomma }}</strong> / ₹{{ p.retail_price|floatformat:0|intcomma }}</td>
+        <td class="small">{{ p.stock_quantity }} / MOQ {{ p.moq }}</td>
+        <td>{% if p.is_approved and p.is_active %}<span class="badge bg-success">Live</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td>
+        <td class="text-end">
+          <a href="{% url 'dashboard:product_edit' p.pk %}" class="btn btn-outline-navy btn-sm py-0">Edit</a>
+          <form method="post" action="{% url 'dashboard:product_delete' p.pk %}" class="d-inline" onsubmit="return confirm('Delete this listing?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm py-0">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center py-4 text-muted">No listings yet. Click "New Listing" to publish your first product or service!</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

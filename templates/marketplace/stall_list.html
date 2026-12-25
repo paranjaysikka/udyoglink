@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Exhibition Stalls — UdyogLink{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+    <div>
+      <div class="text-uppercase small fw-bold" style="color:var(--ul-orange);">24/7 Digital Trade Fair</div>
+      <h2 class="fw-bold mb-0">Manufacturer Exhibition Stalls</h2>
+    </div>
+    <form method="get" class="d-flex gap-2">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search company or pavilion...">
+      <select name="state" class="form-select form-select-sm">
+        <option value="">All States</option>
+        {% for st in states %}<option value="{{ st }}" {% if st == state %}selected{% endif %}>{{ st }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+    </form>
+  </div>
+  <div class="row g-4">
+    {% for stall in stalls %}
+    <div class="col-md-6 col-lg-4">
+      <div class="ul-card ul-card-hover h-100 d-flex flex-column">
+        <div class="position-relative">
+          <img src="{{ stall.banner_url }}" alt="{{ stall.company.name }}" class="ul-stall-banner">
+          <span class="badge badge-navy position-absolute top-0 start-0 m-2">Stall {{ stall.stall_number }}</span>
+          {% if stall.company.is_verified %}<span class="badge badge-verified position-absolute top-0 end-0 m-2">Verified</span>{% endif %}
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <div class="small text-muted">{{ stall.pavilion }}</div>
+          <h5 class="fw-bold mt-1">{{ stall.company.name }}</h5>
+          <p class="small text-muted mb-3">{{ stall.tagline }}</p>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            {% for h in stall.highlight_list|slice:":2" %}
+              <span class="badge bg-light text-dark border small">{{ h }}</span>
+            {% endfor %}
+          </div>
+          <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+            <span class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ stall.company.city }}, {{ stall.company.state }}</span>
+            <a href="{% url 'marketplace:stall_detail' stall.company.slug %}" class="btn btn-orange btn-sm">Enter Stall</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="ul-card p-5 text-center text-muted">No exhibition stalls match your search.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

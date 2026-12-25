@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4 ul-dash-wrap">
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <div class="ul-sidebar shadow-sm">
+        <div class="px-2 pb-3 mb-3 border-bottom border-light border-opacity-10">
+          <div class="small text-white-50">Signed in as</div>
+          <div class="fw-bold fs-6">{{ user.get_full_name|default:user.username }}</div>
+          <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+            <span class="badge badge-orange">{{ user.get_active_role_code|title }}</span>
+            <a href="{% url 'accounts:select_role' %}" class="badge bg-light text-dark text-decoration-none">Switch Role</a>
+          </div>
+        </div>
+        <nav class="nav flex-column">
+          <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'dashboard:home' %}">
+            <i class="bi bi-speedometer2"></i> Overview
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'company_profile' %}active{% endif %}" href="{% url 'dashboard:company_profile' %}">
+            <i class="bi bi-building"></i> Company &amp; Gallery
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'stall_editor' %}active{% endif %}" href="{% url 'dashboard:stall_editor' %}">
+            <i class="bi bi-shop-window"></i> Digital Expo Stall
+          </a>
+          <a class="nav-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'dashboard:products' %}">
+            <i class="bi bi-box-seam"></i> My Listings
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'quotations' %}active{% endif %}" href="{% url 'dashboard:quotations' %}">
+            <i class="bi bi-file-earmark-text"></i> Quotations (RFQ)
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'requirements' %}active{% endif %}" href="{% url 'dashboard:requirements' %}">
+            <i class="bi bi-megaphone"></i> My Requirements
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'orders' %}active{% endif %}" href="{% url 'dashboard:orders' %}">
+            <i class="bi bi-truck"></i> Orders
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'partnerships' %}active{% endif %}" href="{% url 'dashboard:partnerships' %}">
+            <i class="bi bi-diagram-3"></i> Partnerships (B2D)
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'favourites' %}active{% endif %}" href="{% url 'dashboard:favourites' %}">
+            <i class="bi bi-heart"></i> Favourites
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'dashboard:notifications' %}">
+            <i class="bi bi-bell"></i> Notifications
+            {% if unread_notifications %}<span class="badge bg-danger ms-auto">{{ unread_notifications }}</span>{% endif %}
+          </a>
+          <a class="nav-link" href="{% url 'ai_engine:finder' %}">
+            <i class="bi bi-stars text-warning"></i> AI Supplier Finder
+          </a>
+          {% if user.is_admin_role %}
+          <hr class="border-light border-opacity-25 my-2">
+          <a class="nav-link {% if request.resolver_match.url_name == 'admin_panel' %}active{% endif %}" href="{% url 'dashboard:admin_panel' %}">
+            <i class="bi bi-shield-check text-warning"></i> Admin Console
+          </a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+    <div class="col-lg-9">
+      {% block dash_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

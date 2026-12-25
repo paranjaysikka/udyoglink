@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ company.name }} Stall — UdyogLink{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="ul-card overflow-hidden mb-4">
+    <div style="height:220px; background:linear-gradient(120deg, rgba(11,31,58,0.88), rgba(11,31,58,0.5)), url('{% if stall %}{{ stall.banner_url }}{% else %}/static/img/hero_industrial.jpg{% endif %}') center/cover;" class="d-flex align-items-end p-4 text-white">
+      <div class="d-flex flex-wrap justify-content-between align-items-end w-100 gap-2">
+        <div>
+          {% if stall %}<span class="badge badge-orange mb-2">Stall {{ stall.stall_number }} · {{ stall.pavilion }}</span>{% endif %}
+          <h2 class="fw-bold mb-1">{{ company.name }} {% if company.is_verified %}<i class="bi bi-patch-check-fill text-success fs-5"></i>{% endif %}</h2>
+          <div class="small text-white-50"><i class="bi bi-geo-alt me-1"></i>{{ company.location_display }} · {{ company.get_business_type_display }} · Est. {{ company.established_year|default:"2015" }}</div>
+        </div>
+        <div class="text-end">
+          <div class="badge bg-success fs-6 mb-1">{{ company.reliability_score }}% Reliability</div>
+          <div class="small text-white-50">GST: {{ company.gst_number|default:"Verified MSME" }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="p-4">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <h5 class="fw-bold">About Exhibitor</h5>
+          <p class="text-muted">{{ company.description|default:"Verified Indian MSME exhibitor on UdyogLink." }}</p>
+          {% if company.capabilities %}
+            <h6 class="fw-bold mt-3">Capabilities &amp; Certifications</h6>
+            <p class="small text-muted">{{ company.capabilities }}</p>
+          {% endif %}
+          {% if stall and stall.highlight_list %}
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              {% for h in stall.highlight_list %}
+                <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-check-circle-fill text-success me-1"></i>{{ h }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        <div class="col-lg-4">
+          <div class="bg-light border rounded-3 p-3">
+            <h6 class="fw-bold mb-2"><i class="bi bi-diagram-3 text-warning me-1"></i>B2D Distributor Partnership</h6>
+            {% if user.is_authenticated %}
+              <form action="{% url 'marketplace:request_partnership' company.pk %}" method="post">
+                {% csrf_token %}
+                <div class="mb-2"><label class="form-label small fw-semibold">Target Territory</label>{{ partnership_form.territory }}</div>
+                <div class="mb-2"><label class="form-label small fw-semibold">Monthly Volume</label>{{ partnership_form.proposed_volume }}</div>
+                <div class="mb-2"><label class="form-label small fw-semibold">Message</label>{{ partnership_form.message }}</div>
+                <button type="submit" class="btn btn-orange btn-sm w-100">Request Partnership</button>
+              </form>
+            {% else %}
+              <p class="small text-muted">Login as a Distributor to request regional dealership rights.</p>
+              <a href="{% url 'accounts:login' %}" class="btn btn-navy btn-sm w-100">Login to Connect</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="fw-bold mb-3">Exhibited Products &amp; Services ({{ products|length }})</h4>
+  <div class="row g-4 mb-4">
+    {% for p in products %}
+    <div class="col-md-6 col-lg-3">
+      <div class="ul-card ul-card-hover h-100 d-flex flex-column">
+        <img src="{{ p.primary_image_url }}" class="ul-product-img" alt="{{ p.name }}">
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <h6 class="fw-bold mb-1">{{ p.name }}</h6>
+          <div class="small text-muted mb-2">Bulk: <strong>₹{{ p.bulk_price|floatformat:0|intcomma }}</strong> · MOQ {{ p.moq }}</div>
+          <a href="{% url 'marketplace:product_detail' p.slug %}" class="btn btn-outline-navy btn-sm mt-auto">View &amp; Quote</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-muted">No products listed yet.</div>
+    {% endfor %}
+  </div>
+
+  {% if company.gallery_images.all %}
+  <h4 class="fw-bold mb-3">Factory Gallery</h4>
+  <div class="row g-3">
+    {% for img in company.gallery_images.all %}
+    <div class="col-md-4">
+      <div class="ul-card overflow-hidden">
+        <img src="{{ img.url }}" alt="{{ img.caption }}" class="w-100" style="height:200px; object-fit:cover;">
+        {% if img.caption %}<div class="p-2 small text-muted">{{ img.caption }}</div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

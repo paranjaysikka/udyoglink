@@ -1,0 +1,22 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Notifications — UdyogLink{% endblock %}
+{% block dash_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="fw-bold mb-0">Notifications</h3>
+  <form method="post">{% csrf_token %}<button type="submit" class="btn btn-outline-navy btn-sm">Mark All Read</button></form>
+</div>
+<div class="ul-card p-3">
+  {% for n in notifications %}
+  <div class="border rounded-3 p-3 mb-2 {% if not n.is_read %}border-warning bg-warning bg-opacity-10{% endif %}">
+    <div class="d-flex justify-content-between align-items-center">
+      <strong class="small">{{ n.title }}</strong>
+      <span class="small text-muted">{{ n.created_at|timesince }} ago</span>
+    </div>
+    <p class="small text-muted mb-1">{{ n.message }}</p>
+    {% if n.link %}<a href="{{ n.link }}" class="small fw-semibold">Open →</a>{% endif %}
+  </div>
+  {% empty %}
+  <div class="text-muted small py-3 text-center">You're all caught up!</div>
+  {% endfor %}
+</div>
+{% endblock %}

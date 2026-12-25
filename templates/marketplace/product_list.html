@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Marketplace — UdyogLink{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Industrial Marketplace</h2>
+      <p class="text-muted small mb-0">{{ products|length }} verified listings across B2B bulk, B2C retail &amp; B2D distribution</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'ai_engine:finder' %}" class="btn btn-navy btn-sm"><i class="bi bi-stars text-warning me-1"></i>AI Supplier Finder</a>
+      <a href="{% url 'marketplace:compare' %}" class="btn btn-outline-navy btn-sm"><i class="bi bi-columns-gap me-1"></i>Compare</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Filter Sidebar -->
+    <div class="col-lg-3">
+      <form method="get" class="ul-card p-3 sticky-top" style="top:84px;">
+        <h6 class="fw-bold mb-3"><i class="bi bi-funnel me-1 text-warning"></i>Filters</h6>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Search</label>
+          <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Product, spec, company...">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Channel</label>
+          <select name="channel" class="form-select form-select-sm">
+            <option value="">All Channels</option>
+            <option value="b2b" {% if filters.channel == 'b2b' %}selected{% endif %}>B2B Bulk &amp; RFQ</option>
+            <option value="b2c" {% if filters.channel == 'b2c' %}selected{% endif %}>B2C Retail</option>
+            <option value="b2d" {% if filters.channel == 'b2d' %}selected{% endif %}>B2D Distribution</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Listing Type</label>
+          <select name="type" class="form-select form-select-sm">
+            <option value="">Products &amp; Services</option>
+            <option value="product" {% if filters.type == 'product' %}selected{% endif %}>Physical Products</option>
+            <option value="service" {% if filters.type == 'service' %}selected{% endif %}>Industrial Services</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Industry</label>
+          <select name="industry" class="form-select form-select-sm">
+            <option value="">All Industries</option>
+            {% for ind in industries %}
+              <option value="{{ ind.slug }}" {% if filters.industry == ind.slug %}selected{% endif %}>{{ ind.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">State / Hub</label>
+          <select name="state" class="form-select form-select-sm">
+            <option value="">All India</option>
+            {% for st in states %}
+              <option value="{{ st }}" {% if filters.state == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Min ₹</label>
+            <input type="number" name="min_price" value="{{ filters.min_price }}" class="form-control form-control-sm">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Max ₹</label>
+            <input type="number" name="max_price" value="{{ filters.max_price }}" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Sort By</label>
+          <select name="sort" class="form-select form-select-sm">
+            <option value="featured" {% if filters.sort == 'featured' %}selected{% endif %}>Featured</option>
+            <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Bulk Price: Low to High</option>
+            <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Bulk Price: High to Low</option>
+            <option value="lead_time" {% if filters.sort == 'lead_time' %}selected{% endif %}>Fastest Dispatch</option>
+            <option value="reliability" {% if filters.sort == 'reliability' %}selected{% endif %}>Highest Reliability</option>
+          </select>
+        </div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-orange btn-sm">Apply Filters</button>
+          <a href="{% url 'marketplace:product_list' %}" class="btn btn-light btn-sm">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="col-lg-9">
+      {% if products %}
+      <div class="row g-4">
+        {% for p in products %}
+        <div class="col-md-6 col-xl-4">
+          <div class="ul-card ul-card-hover h-100 d-flex flex-column">
+            <div class="position-relative">
+              <a href="{% url 'marketplace:product_detail' p.slug %}">
+                <img src="{{ p.primary_image_url }}" alt="{{ p.name }}" class="ul-product-img">
+              </a>
+              {% if user.is_authenticated %}
+                <a href="{% url 'marketplace:toggle_favourite' p.pk %}" class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-2 shadow-sm" title="Save Favourite">
+                  <i class="bi {% if p.pk in fav_ids %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+                </a>
+              {% endif %}
+              {% if p.listing_type == 'service' %}
+                <span class="badge badge-navy position-absolute bottom-0 start-0 m-2">Service</span>
+              {% endif %}
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="d-flex flex-wrap gap-1 mb-2">
+                {% if p.channel_b2b %}<span class="badge badge-b2b">B2B</span>{% endif %}
+                {% if p.channel_b2c %}<span class="badge badge-b2c">B2C</span>{% endif %}
+                {% if p.channel_b2d %}<span class="badge badge-b2d">B2D</span>{% endif %}
+              </div>
+              <h6 class="fw-bold mb-1"><a href="{% url 'marketplace:product_detail' p.slug %}" class="text-decoration-none text-dark">{{ p.name }}</a></h6>
+              <div class="small text-muted mb-1">{{ p.company.name }} {% if p.company.is_verified %}<i class="bi bi-patch-check-fill text-success"></i>{% endif %}</div>
+              <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ p.location_city }}, {{ p.location_state }} · {{ p.lead_time_days }}d lead</div>
+              <div class="price-block mt-auto mb-2">
+                <div class="d-flex justify-content-between small">
+                  <span class="text-muted">Bulk (MOQ {{ p.moq }})</span>
+                  <strong>₹{{ p.bulk_price|floatformat:0|intcomma }}/{{ p.unit }}</strong>
+                </div>
+                <div class="d-flex justify-content-between small mt-1">
+                  <span class="text-muted">Retail (1 {{ p.unit }})</span>
+                  <span>₹{{ p.retail_price|floatformat:0|intcomma }}</span>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <a href="{% url 'marketplace:product_detail' p.slug %}" class="btn btn-navy btn-sm flex-grow-1">Details &amp; RFQ</a>
+                <a href="{% url 'marketplace:compare' %}?p={{ p.pk }}" class="btn btn-outline-navy btn-sm" title="Compare"><i class="bi bi-columns-gap"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="ul-card p-5 text-center">
+        <i class="bi bi-search fs-1 text-muted mb-2"></i>
+        <h5 class="fw-bold">No matching listings found</h5>
+        <p class="text-muted small">Try clearing filters or use our AI Supplier Finder for broader matches.</p>
+        <a href="{% url 'marketplace:product_list' %}" class="btn btn-orange btn-sm">Clear Filters</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

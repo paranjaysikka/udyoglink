@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% load humanize static %}
+{% block title %}UdyogLink — Your 24/7 Industrial Expo{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="ul-hero">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <div class="ul-hero-badge">
+          <i class="bi bi-broadcast-pin"></i> India's 24/7 MSME Digital Industrial Expo
+        </div>
+        <h1 class="ul-hero-title">Source Direct from <span>Verified Indian Manufacturers</span></h1>
+        <p class="lead text-white-50 mb-4" style="max-width:640px;">
+          Connect buyers, factories, wholesalers, distributors, and industrial service providers across B2B bulk, B2C retail, and B2D territory partnerships — powered by explainable AI supplier matching.
+        </p>
+
+        <form action="{% url 'marketplace:product_list' %}" method="get" class="ul-search-bar mb-3">
+          <div class="row g-1 align-items-center">
+            <div class="col-md-6">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search CNC gears, electric motors, valves, solar...">
+              </div>
+            </div>
+            <div class="col-md-3">
+              <select name="state" class="form-select border-start">
+                <option value="">All India</option>
+                {% for st in states %}<option value="{{ st }}">{{ st }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3 d-grid">
+              <button type="submit" class="btn btn-orange py-2"><i class="bi bi-search me-1"></i>Search Expo</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2 small">
+          <span class="text-white-50">Quick links:</span>
+          <a href="{% url 'marketplace:product_list' %}?channel=b2b" class="badge rounded-pill bg-white bg-opacity-10 text-white text-decoration-none px-3 py-2">B2B Bulk</a>
+          <a href="{% url 'marketplace:product_list' %}?channel=b2c" class="badge rounded-pill bg-white bg-opacity-10 text-white text-decoration-none px-3 py-2">B2C Retail</a>
+          <a href="{% url 'marketplace:product_list' %}?channel=b2d" class="badge rounded-pill bg-white bg-opacity-10 text-white text-decoration-none px-3 py-2">B2D Distributors</a>
+          <a href="{% url 'ai_engine:finder' %}" class="badge rounded-pill bg-warning text-dark text-decoration-none px-3 py-2"><i class="bi bi-stars me-1"></i>Try AI Finder</a>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="ul-hero-stats">
+          <div class="small text-uppercase text-white-50 fw-semibold mb-3">Live Expo Snapshot</div>
+          <div class="row g-3 text-center">
+            <div class="col-6">
+              <div class="fs-2 fw-bold text-white">{{ stats.manufacturers }}</div>
+              <div class="small text-white-50">Verified Businesses</div>
+            </div>
+            <div class="col-6">
+              <div class="fs-2 fw-bold" style="color:#ff8c52;">{{ stats.products }}</div>
+              <div class="small text-white-50">Active Listings</div>
+            </div>
+            <div class="col-6">
+              <div class="fs-2 fw-bold text-white">{{ stats.stalls }}</div>
+              <div class="small text-white-50">Exhibition Stalls</div>
+            </div>
+            <div class="col-6">
+              <div class="fs-2 fw-bold text-white">{{ stats.industries }}</div>
+              <div class="small text-white-50">Industry Sectors</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Explore Industries -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+      <div>
+        <div class="text-uppercase small fw-bold" style="color:var(--ul-orange);">Sectors</div>
+        <h2 class="fw-bold mb-0">Explore Industrial Categories</h2>
+      </div>
+      <a href="{% url 'marketplace:product_list' %}" class="btn btn-outline-navy btn-sm">View All Listings <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for ind in industries %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'marketplace:product_list' %}?industry={{ ind.slug }}" class="ul-card ul-card-hover ul-industry-card">
+          <div class="ul-industry-icon"><i class="bi {{ ind.icon }}"></i></div>
+          <h6 class="fw-bold mb-1">{{ ind.name }}</h6>
+          <div class="small text-muted">{{ ind.product_count }} active listings</div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+      <div>
+        <div class="text-uppercase small fw-bold" style="color:var(--ul-orange);">Verified Catalog</div>
+        <h2 class="fw-bold mb-0">Featured Products &amp; Services</h2>
+      </div>
+      <a href="{% url 'marketplace:product_list' %}" class="btn btn-navy btn-sm">Browse Marketplace <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for p in featured_products %}
+      <div class="col-md-6 col-lg-3">
+        <div class="ul-card ul-card-hover h-100 d-flex flex-column">
+          <a href="{% url 'marketplace:product_detail' p.slug %}" class="position-relative">
+            <img src="{{ p.primary_image_url }}" alt="{{ p.name }}" class="ul-product-img">
+            {% if p.bulk_discount_pct %}
+              <span class="badge badge-orange position-absolute top-0 end-0 m-2">-{{ p.bulk_discount_pct }}% Bulk</span>
+            {% endif %}
+          </a>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="d-flex flex-wrap gap-1 mb-2">
+              {% if p.channel_b2b %}<span class="badge badge-b2b">B2B</span>{% endif %}
+              {% if p.channel_b2c %}<span class="badge badge-b2c">B2C</span>{% endif %}
+              {% if p.channel_b2d %}<span class="badge badge-b2d">B2D</span>{% endif %}
+            </div>
+            <h6 class="fw-bold mb-1"><a href="{% url 'marketplace:product_detail' p.slug %}" class="text-decoration-none text-dark">{{ p.name }}</a></h6>
+            <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ p.location_city }}, {{ p.location_state }}</div>
+            <div class="price-block mt-auto mb-2">
+              <div class="d-flex justify-content-between small">
+                <span class="text-muted">B2B Bulk (MOQ {{ p.moq }})</span>
+                <strong class="text-dark">₹{{ p.bulk_price|floatformat:0|intcomma }}</strong>
+              </div>
+              <div class="d-flex justify-content-between small mt-1">
+                <span class="text-muted">B2C Retail</span>
+                <span>₹{{ p.retail_price|floatformat:0|intcomma }}</span>
+              </div>
+            </div>
+            <a href="{% url 'marketplace:product_detail' p.slug %}" class="btn btn-outline-navy btn-sm w-100">View Specs &amp; Quote</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Manufacturer Exhibition Stalls -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+      <div>
+        <div class="text-uppercase small fw-bold" style="color:var(--ul-orange);">Digital Trade Fair</div>
+        <h2 class="fw-bold mb-0">Manufacturer Exhibition Stalls</h2>
+      </div>
+      <a href="{% url 'marketplace:stall_list' %}" class="btn btn-outline-navy btn-sm">Explore All Stalls <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for stall in featured_stalls %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ul-card ul-card-hover h-100 d-flex flex-column">
+          <div class="position-relative">
+            <img src="{{ stall.banner_url }}" alt="{{ stall.company.name }}" class="ul-stall-banner">
+            <span class="badge badge-navy position-absolute top-0 start-0 m-2">Stall {{ stall.stall_number }}</span>
+            {% if stall.company.is_verified %}<span class="badge badge-verified position-absolute top-0 end-0 m-2"><i class="bi bi-patch-check me-1"></i>Verified</span>{% endif %}
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="small text-muted mb-1">{{ stall.pavilion }}</div>
+            <h5 class="fw-bold mb-1">{{ stall.company.name }}</h5>
+            <p class="small text-muted mb-3">{{ stall.tagline|default:stall.company.description|truncatewords:16 }}</p>
+            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+              <span class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ stall.company.city }}, {{ stall.company.state }}</span>
+              <a href="{% url 'marketplace:stall_detail' stall.company.slug %}" class="btn btn-orange btn-sm">Visit Stall</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- B2B / B2C / B2D Channels -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-4">
+      <div class="text-uppercase small fw-bold" style="color:var(--ul-orange);">Multi-Channel Commerce</div>
+      <h2 class="fw-bold">One Platform. Three Industrial Channels.</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="ul-channel-card">
+          <span class="badge badge-b2b mb-3">B2B Wholesale</span>
+          <h4 class="fw-bold">Bulk Procurement &amp; RFQs</h4>
+          <p class="text-muted small">Separate MOQ tier pricing, GST-ready quotations, open buyer requirements, and direct freight cost estimates across India.</p>
+          <a href="{% url 'marketplace:product_list' %}?channel=b2b" class="btn btn-outline-navy btn-sm">Shop B2B Bulk</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ul-channel-card teal">
+          <span class="badge badge-b2c mb-3">B2C Direct</span>
+          <h4 class="fw-bold">Single-Unit Retail Orders</h4>
+          <p class="text-muted small">Need sample pieces, workshop spare parts, or a single motor? Order transparently at retail pricing with tracked dispatch.</p>
+          <a href="{% url 'marketplace:product_list' %}?channel=b2c" class="btn btn-outline-navy btn-sm">Shop B2C Retail</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ul-channel-card orange">
+          <span class="badge badge-b2d mb-3">B2D Network</span>
+          <h4 class="fw-bold">Distributor Partnerships</h4>
+          <p class="text-muted small">Discover verified factories seeking regional dealers. Submit territory partnership requests and manage approvals in one dashboard.</p>
+          <a href="{% url 'marketplace:product_list' %}?channel=b2d" class="btn btn-orange btn-sm">Explore B2D Deals</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI Supplier Finder Highlight -->
+<section class="py-5">
+  <div class="container">
+    <div class="ul-ai-band shadow-lg">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+          <span class="badge badge-orange mb-3"><i class="bi bi-stars me-1"></i>Explainable AI Engine</span>
+          <h2 class="fw-bold mb-3">Find the Lowest Landed-Cost Supplier in Seconds</h2>
+          <p class="text-white-50 mb-4">
+            Our scoring engine evaluates live database records across specification fit, unit price, state-to-state road freight, stock availability, lead time, and supplier reliability — showing every point and rupee saved.
+          </p>
+          <form action="{% url 'ai_engine:finder' %}" method="get" class="d-flex gap-2 flex-wrap">
+            <input type="text" name="q" class="form-control flex-grow-1" style="min-width:220px;" placeholder="e.g. 50 units stainless steel valves in Maharashtra">
+            <button type="submit" class="btn btn-orange px-4"><i class="bi bi-stars me-1"></i>Run AI Finder</button>
+          </form>
+        </div>
+        <div class="col-lg-6">
+          <div class="d-grid gap-2">
+            {% for item in ai_preview %}
+            <div class="bg-white text-dark rounded-3 p-3 d-flex justify-content-between align-items-center shadow-sm">
+              <div>
+                <div class="fw-bold small">{{ item.product.name }}</div>
+                <div class="text-muted" style="font-size:0.78rem;">{{ item.product.company.name }} · {{ item.product.location_city }} · {{ item.product.lead_time_days }}d</div>
+              </div>
+              <div class="text-end">
+                <span class="badge bg-warning text-dark">{{ item.score }}% Fit</span>
+                <div class="fw-bold small mt-1" style="color:var(--ul-navy);">₹{{ item.total_landed|floatformat:0|intcomma }} landed</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Become a Seller CTA -->
+<section class="py-4">
+  <div class="container">
+    <div class="ul-card p-4 p-md-5 d-flex flex-wrap justify-content-between align-items-center gap-3" style="border-left:6px solid var(--ul-orange);">
+      <div>
+        <h3 class="fw-bold mb-1">Own a Factory, Wholesale Hub, or Industrial Service?</h3>
+        <p class="text-muted mb-0">Launch your Digital Exhibition Stall in minutes. Manage multiple roles — Buyer, Seller, Wholesaler, Distributor &amp; Service Provider — from one login.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'accounts:register' %}?role=seller" class="btn btn-orange btn-lg">Become a Seller</a>
+        <a href="{% url 'accounts:login' %}" class="btn btn-outline-navy btn-lg">Login</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
