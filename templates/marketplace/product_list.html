@@ -112,7 +112,7 @@
                 {% if p.channel_b2d %}<span class="badge badge-b2d">B2D</span>{% endif %}
               </div>
               <h6 class="fw-bold mb-1"><a href="{% url 'marketplace:product_detail' p.slug %}" class="text-decoration-none text-dark">{{ p.name }}</a></h6>
-              <div class="small text-muted mb-1">{{ p.company.name }} {% if p.company.is_verified %}<i class="bi bi-patch-check-fill text-success"></i>{% endif %}</div>
+              <div class="small text-muted mb-1 text-truncate">{{ p.company.name }}{% if p.company.is_verified %} <i class="bi bi-patch-check-fill text-success"></i>{% endif %}</div>
               <div class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ p.location_city }}, {{ p.location_state }} · {{ p.lead_time_days }}d lead</div>
               <div class="price-block mt-auto mb-2">
                 <div class="d-flex justify-content-between small">
